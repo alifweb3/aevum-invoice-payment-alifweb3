@@ -13,123 +13,119 @@
       color: #e4e4e7;
       min-height: 100vh;
     }
-    .container { max-width: 700px; margin: 0 auto; padding: 80px 20px; text-align: center; }
+    .container { max-width: 600px; margin: 0 auto; padding: 100px 20px; text-align: center; }
     header h1 {
-      font-size: 56px; font-weight: 700;
+      font-size: 52px; font-weight: 700;
       background: linear-gradient(135deg, #60a5fa, #a78bfa);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    header p { color: #71717a; margin: 12px 0 40px; font-size: 18px; }
+    header p { color: #71717a; margin: 16px 0 50px; font-size: 17px; }
+    .buttons { display: flex; flex-direction: column; gap: 16px; align-items: center; }
     .btn {
-      background: linear-gradient(135deg, #3b82f6, #7c3aed);
-      color: white; border: none; padding: 16px 40px;
-      border-radius: 14px; font-weight: 600; font-size: 17px;
-      cursor: pointer; transition: 0.2s;
+      width: 280px; padding: 16px; border: none; border-radius: 14px;
+      font-weight: 600; font-size: 16px; cursor: pointer; transition: 0.2s;
     }
-    .btn:hover { transform: translateY(-2px); }
+    .btn.primary {
+      background: linear-gradient(135deg, #3b82f6, #7c3aed);
+      color: white;
+    }
+    .btn.primary:hover { transform: translateY(-2px); }
+    .btn.locked {
+      background: #1c1c1f; color: #52525b; border: 1px solid #27272a;
+      cursor: not-allowed;
+    }
     .card {
       background: #111114; border: 1px solid #27272a;
-      border-radius: 20px; padding: 32px; margin-top: 30px; text-align: left;
+      border-radius: 20px; padding: 32px; text-align: left; margin-top: 20px;
     }
+    .card h2 { margin-bottom: 20px; }
     input, textarea {
-      width: 100%; padding: 14px; margin: 10px 0 16px;
+      width: 100%; padding: 14px; margin-bottom: 14px;
       background: #18181b; border: 1px solid #3f3f46;
       border-radius: 12px; color: white; font-size: 15px;
     }
-    .receipt {
-      background: #0f0f12; border: 1px solid #3b82f6;
-      border-radius: 16px; padding: 28px; margin-top: 30px; text-align: left;
-    }
-    .receipt h3 { color: #60a5fa; margin-bottom: 16px; }
-    .row { display: flex; justify-content: space-between; margin: 10px 0; color: #a1a1aa; }
-    .row strong { color: white; }
     .hidden { display: none; }
-    #status { margin-top: 16px; color: #4ade80; }
+    #status { margin-top: 12px; color: #4ade80; font-size: 14px; }
   </style>
 </head>
 <body>
-  <div class="container">
+  <!-- Homepage -->
+  <div id="home" class="container">
     <header>
       <h1>Invoice Payment</h1>
       <p>Create invoices on Aevum Testnet with tUSD8</p>
-      <button class="btn" id="connectBtn" onclick="connectWallet()">Connect Wallet</button>
-      <div id="status"></div>
     </header>
-
-    <!-- Create Form -->
-    <div id="createSection" class="card hidden">
-      <h2>Create Invoice</h2>
-      <input id="payee" placeholder="Payee Address (0x...)" />
-      <input id="amount" type="number" step="0.01" placeholder="Amount (tUSD8)" />
-      <textarea id="description" rows="3" placeholder="Description"></textarea>
-      <button class="btn" onclick="createInvoice()">Create Invoice</button>
+    <div class="buttons">
+      <button class="btn primary" onclick="showCreate()">Create Invoice</button>
+      <button class="btn locked">Pay Invoice (Locked)</button>
     </div>
+  </div>
 
-    <!-- Receipt -->
-    <div id="receipt" class="receipt hidden">
-      <h3>Invoice Created</h3>
-      <div class="row"><span>Invoice ID</span> <strong id="rId">-</strong></div>
-      <div class="row"><span>Amount</span> <strong id="rAmount">-</strong></div>
-      <div class="row"><span>Description</span> <strong id="rDesc">-</strong></div>
-      <div class="row"><span>Payee</span> <strong id="rPayee">-</strong></div>
-      <p style="margin-top:20px; color:#71717a; font-size:14px;">Share this Invoice ID with the payer</p>
+  <!-- Create Invoice Dashboard -->
+  <div id="createDash" class="container hidden">
+    <header>
+      <h1>Create Invoice</h1>
+      <p>Fill the details below</p>
+    </header>
+    <div class="card">
+      <button class="btn primary" id="connectBtn" onclick="connectWallet()" style="width:100%; margin-bottom:20px;">Connect Wallet</button>
+      <div id="status"></div>
+      <div id="form" class="hidden">
+        <input id="payee" placeholder="Payee Address (0x...)" />
+        <input id="amount" type="number" step="0.01" placeholder="Amount (tUSD8)" />
+        <textarea id="description" rows="3" placeholder="Description"></textarea>
+        <button class="btn primary" onclick="createInvoice()" style="width:100%;">Create Invoice</button>
+      </div>
     </div>
-
-    <!-- Pay Section -->
-    <div class="card" style="margin-top:40px;">
-      <h2>Pay Invoice</h2>
-      <input id="invoiceId" type="number" placeholder="Enter Invoice ID" />
-      <button class="btn" onclick="payInvoice()" style="background:#4c1d95;">Pay Invoice</button>
-    </div>
+    <button onclick="goHome()" style="margin-top:20px; background:none; border:none; color:#71717a; cursor:pointer;">← Back</button>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.0/dist/ethers.umd.min.js"></script>
   <script>
     const CONTRACT_ADDRESS = "0xA2103bCcFb615910dd8305A0392c90163ABBb530";
     const ABI = [
-      "function createInvoice(address payee, uint256 amount, string description) returns (uint256)",
-      "function payInvoice(uint256 id)"
+      "function createInvoice(address payee, uint256 amount, string description) returns (uint256)"
     ];
     let signer;
 
+    function showCreate() {
+      document.getElementById("home").classList.add("hidden");
+      document.getElementById("createDash").classList.remove("hidden");
+    }
+
+    function goHome() {
+      document.getElementById("createDash").classList.add("hidden");
+      document.getElementById("home").classList.remove("hidden");
+    }
+
     async function connectWallet() {
-      if (!window.ethereum) return alert("Install MetaMask");
-      const provider = new ethers.BrowserProvider(window.ethereum);
-      await provider.send("eth_requestAccounts", []);
-      signer = await provider.getSigner();
-      document.getElementById("status").innerText = "Connected";
-      document.getElementById("connectBtn").style.display = "none";
-      document.getElementById("createSection").classList.remove("hidden");
+      if (!window.ethereum) return alert("Please install MetaMask");
+      try {
+        const provider = new ethers.BrowserProvider(window.ethereum);
+        await provider.send("eth_requestAccounts", []);
+        signer = await provider.getSigner();
+        const address = await signer.getAddress();
+        document.getElementById("status").innerText = "Connected: " + address.slice(0,6) + "..." + address.slice(-4);
+        document.getElementById("connectBtn").classList.add("hidden");
+        document.getElementById("form").classList.remove("hidden");
+      } catch (e) {
+        alert("Connection failed");
+      }
     }
 
     async function createInvoice() {
       if (!signer) return alert("Connect wallet first");
-      const payee = document.getElementById("payee").value;
-      const amount = document.getElementById("amount").value;
-      const description = document.getElementById("description").value;
-      const amountWei = ethers.parseUnits(amount || "0", 6);
-
-      const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
-      const tx = await contract.createInvoice(payee, amountWei, description);
-      const receipt = await tx.wait();
-      // Note: For real ID you'd parse logs. For demo we use a simple approach.
-      const id = "Created"; // You can improve this later
-
-      document.getElementById("rId").innerText = id;
-      document.getElementById("rAmount").innerText = amount + " tUSD8";
-      document.getElementById("rDesc").innerText = description || "-";
-      document.getElementById("rPayee").innerText = payee.slice(0,6) + "..." + payee.slice(-4);
-      document.getElementById("receipt").classList.remove("hidden");
-      alert("Invoice created!");
-    }
-
-    async function payInvoice() {
-      if (!signer) return alert("Connect wallet first");
-      const id = document.getElementById("invoiceId").value;
-      const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
-      const tx = await contract.payInvoice(id);
-      await tx.wait();
-      alert("Invoice paid!");
+      try {
+        const payee = document.getElementById("payee").value;
+        const amount = ethers.parseUnits(document.getElementById("amount").value || "0", 6);
+        const description = document.getElementById("description").value;
+        const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
+        const tx = await contract.createInvoice(payee, amount, description);
+        await tx.wait();
+        alert("Invoice created successfully!");
+      } catch (e) {
+        alert("Error: " + (e.reason || e.message || "Failed"));
+      }
     }
   </script>
 </body>
