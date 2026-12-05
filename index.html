@@ -123,7 +123,7 @@
   <script>
     const CONTRACT_ADDRESS = "0xA2103bCcFb615910dd8305A0392c90163ABBb530";
     const ABI = [
-      "function createInvoice(address payee, uint256 amount, string description, uint256 dueDate) returns (uint256)",
+      "function createInvoice(address payee, uint256 amount, string description) returns (uint256)",
       "function payInvoice(uint256 id)"
     ];
     let signer;
@@ -145,22 +145,30 @@
 
     async function createInvoice() {
       if (!signer) return alert("Connect wallet first");
-      const payee = document.getElementById("payee").value;
-      const amount = ethers.parseUnits(document.getElementById("amount").value || "0", 6);
-      const description = document.getElementById("description").value;
-      const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
-      const tx = await contract.createInvoice(payee, amount, description, 0);
-      await tx.wait();
-      alert("Invoice created!");
+      try {
+        const payee = document.getElementById("payee").value;
+        const amount = ethers.parseUnits(document.getElementById("amount").value || "0", 6);
+        const description = document.getElementById("description").value;
+        const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
+        const tx = await contract.createInvoice(payee, amount, description);
+        await tx.wait();
+        alert("Invoice created! TX: " + tx.hash);
+      } catch (e) {
+        alert("Error: " + (e.reason || e.message || "Transaction failed"));
+      }
     }
 
     async function payInvoice() {
       if (!signer) return alert("Connect wallet first");
-      const id = document.getElementById("invoiceId").value;
-      const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
-      const tx = await contract.payInvoice(id);
-      await tx.wait();
-      alert("Invoice paid!");
+      try {
+        const id = document.getElementById("invoiceId").value;
+        const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
+        const tx = await contract.payInvoice(id);
+        await tx.wait();
+        alert("Invoice paid! TX: " + tx.hash);
+      } catch (e) {
+        alert("Error: " + (e.reason || e.message || "Transaction failed"));
+      }
     }
   </script>
 </body>
