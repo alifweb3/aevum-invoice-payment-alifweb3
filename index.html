@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Invoice Payment - Aevum</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 20px; }
+    .container { max-width: 700px; margin: 0 auto; }
+    h1 { text-align: center; color: #60a5fa; }
+    button { background: #3b82f6; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-size: 16px; }
+    button:hover { background: #2563eb; }
+    input, textarea { width: 100%; padding: 10px; margin: 8px 0; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: white; }
+    .card { background: #1e293b; padding: 20px; border-radius: 12px; margin-top: 20px; }
+    #status { margin-top: 10px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Invoice Payment</h1>
+    <p style="text-align:center;">Aevum Testnet • tUSD8</p>
+    
+    <div style="text-align:center; margin: 20px 0;">
+      <button onclick="connectWallet()">Connect Wallet</button>
+      <div id="status"></div>
+    </div>
+
+    <div class="card">
+      <h3>Create Invoice</h3>
+      <input id="payee" placeholder="Payee Address (0x...)" />
+      <input id="amount" type="number" placeholder="Amount (tUSD8)" />
+      <textarea id="description" placeholder="Description"></textarea>
+      <input id="dueDate" type="datetime-local" />
+      <button onclick="createInvoice()">Create Invoice</button>
+    </div>
+
+    <div class="card">
+      <h3>Pay Invoice</h3>
+      <input id="invoiceId" type="number" placeholder="Invoice ID" />
+      <button onclick="payInvoice()">Pay Invoice</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.0/dist/ethers.umd.min.js"></script>
+  <script>
+    const CONTRACT_ADDRESS = "0xA2103bCcFb615910dd8305A0392c90163ABBb530"; // Change if you deploy new one
+    const ABI = [
+      "function createInvoice(address payee, uint256 amount, string description, uint256 dueDate) returns (uint256)",
+      "function payInvoice(uint256 id)"
+    ];
+    let signer;
+
+    async function connectWallet() {
+      if (!window.ethereum) return alert("Install MetaMask");
+      const provider = new ethers.BrowserProvider(window.ethereum);
+      await provider.send("eth_requestAccounts", []);
+      signer = await provider.getSigner();
+      document.getElementById("status").innerText = "Connected: " + await signer.getAddress();
+    }
+
+    async function createInvoice() {
+      if (!signer) return alert("Connect wallet first");
+      const payee = document.getElementById("payee").value;
+      const amount = ethers.parseUnits(document.getElementById("amount").value || "0", 6);
+      const description = document.getElementById("description").value;
+      const due = document.getElementById("dueDate").value;
+      const dueDate = due ? Math.floor(new Date(due).getTime() / 1000) : 0;
+
+      const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
+      const tx = await contract.createInvoice(payee, amount, description, dueDate);
+      await tx.wait();
+      alert("Invoice created! TX: " + tx.hash);
+    }
+
+    async function payInvoice() {
+      if (!signer) return alert("Connect wallet first");
+      const id = document.getElementById("invoiceId").value;
+      const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
+      const tx = await contract.payInvoice(id);
+      await tx.wait();
+      alert("Invoice paid! TX: " + tx.hash);
+    }
+  </script>
+</body>
+</html>
