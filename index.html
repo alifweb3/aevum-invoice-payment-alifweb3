@@ -8,62 +8,71 @@
 :root { --bg:#eef7f3; --ink:#0b2e26; --paper:#ffffff; --lime:#5ee6b0; --green:#0f8a65; }
 * { box-sizing:border-box; margin:0; padding:0; }
 body { background:radial-gradient(900px 500px at 85% 0,#c8f5e1,#0000), var(--bg); color:var(--ink); font:16px/1.5 system-ui,sans-serif; min-height:100vh; }
+.hidden { display:none; }
+.home { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:40px 20px; }
+.home h1 { font-size:clamp(40px,6vw,64px); letter-spacing:-2px; margin-bottom:16px; }
+.home p { color:#0b2e26aa; margin-bottom:40px; font-size:18px; }
+.buttons { display:flex; flex-direction:column; gap:16px; }
+.btn {
+  width:280px; padding:16px; border:none; border-radius:14px;
+  font-weight:700; font-size:16px; cursor:pointer;
+}
+.btn.primary { background:var(--ink); color:var(--lime); }
+.btn.locked { background:#e5e7eb; color:#6b7280; cursor:not-allowed; }
 header { display:flex; justify-content:space-between; align-items:center; padding:20px 5vw; border-bottom:1px solid #0b2e2622; }
-.logo { font:900 28px/1 system-ui; letter-spacing:-1px; }
+.logo { font:900 26px system-ui; }
 main { padding:40px 5vw 80px; max-width:1000px; margin:auto; }
-h1 { font-size:clamp(36px,5vw,56px); line-height:1.05; letter-spacing:-2px; margin-bottom:28px; }
-h1 em { font-style:normal; color:var(--green); }
-.split { display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:start; }
+.split { display:grid; grid-template-columns:1fr 1fr; gap:40px; }
 @media (max-width:800px) { .split { grid-template-columns:1fr; } }
 label { display:block; font-weight:700; font-size:13px; text-transform:uppercase; margin-bottom:12px; }
-input,textarea { display:block; width:100%; margin-top:5px; padding:13px 14px; font:16px system-ui; background:var(--paper); border:1px solid #0b2e2640; border-radius:10px; }
-.primary { width:100%; padding:17px; font-size:18px; border:0; background:var(--ink); color:var(--lime); border-radius:99px; font-weight:700; cursor:pointer; }
-.primary:disabled { opacity:.5; }
-.printer { position:sticky; top:24px; }
-.slot { width:100%; max-width:380px; height:24px; background:var(--ink); border-radius:12px; }
-.slip { width:min(360px,100%); background:var(--paper); padding:30px 24px; font-family:ui-monospace,Menlo,monospace; font-size:13px; margin-top:-10px; box-shadow:0 10px 20px #0002; }
-.slip h3 { text-align:center; font-size:20px; }
-.slip .sub { text-align:center; opacity:.6; }
-.slip hr { border:0; border-top:2px dashed var(--ink); margin:14px 0; }
-.row { display:flex; justify-content:space-between; margin:6px 0; }
-.total { font-size:28px; font-weight:900; text-align:center; }
-#status { margin-top:12px; font-size:14px; color:var(--green); }
+input,textarea { width:100%; margin-top:5px; padding:13px; border:1px solid #0b2e2640; border-radius:10px; font:16px system-ui; }
+.primary { width:100%; padding:16px; background:var(--ink); color:var(--lime); border:none; border-radius:99px; font-weight:700; cursor:pointer; }
+.slip { background:var(--paper); padding:28px 22px; border-radius:12px; box-shadow:0 8px 20px #0001; font-family:ui-monospace,Menlo,monospace; }
+.row { display:flex; justify-content:space-between; margin:8px 0; }
+#status { margin-top:12px; color:var(--green); }
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">Invoice</div>
-  <button id="connect" class="primary" style="width:auto; padding:10px 20px;">Connect Wallet</button>
-</header>
+  <!-- Homepage -->
+  <div id="home" class="home">
+    <h1>Invoice Payment</h1>
+    <p>Create and settle invoices with tUSD8 on Aevum</p>
+    <div class="buttons">
+      <button class="btn primary" onclick="showCreate()">Create Invoice</button>
+      <button class="btn locked">Payer Invoice (Locked)</button>
+    </div>
+  </div>
 
-<main>
-  <section class="split">
-    <div>
-      <h1>Bill in stable.<br><em>Get paid in tUSD8.</em></h1>
-      <form id="form">
-        <label>Payee Address<input name="payee" placeholder="0x..." required></label>
-        <label>Amount (tUSD8)<input name="amount" type="number" step="0.01" placeholder="0.00" required></label>
-        <label>Description<textarea name="description" rows="2" placeholder="What is this for?"></textarea></label>
-        <button class="primary" id="createBtn" type="submit">Create Invoice</button>
-        <div id="status"></div>
-      </form>
-    </div>
-    <div class="printer">
-      <div class="slot"></div>
-      <article class="slip" id="preview">
-        <h3>INVOICE</h3>
-        <p class="sub">DRAFT</p>
-        <hr>
-        <div class="row"><span>Pay to</span><b id="pPayee">—</b></div>
-        <div class="row"><span>Amount</span><b id="pAmount">0.00</b></div>
-        <div class="row"><span>Description</span><b id="pDesc">—</b></div>
-        <hr>
-        <p class="total" id="pTotal">0.00</p>
-        <p class="sub">tUSD8 · Aevum Testnet</p>
-      </article>
-    </div>
-  </section>
-</main>
+  <!-- Create Dashboard -->
+  <div id="createView" class="hidden">
+    <header>
+      <div class="logo">Invoice</div>
+      <button onclick="goHome()" style="background:none;border:none;cursor:pointer;color:#71717a;">← Back</button>
+    </header>
+    <main>
+      <div class="split">
+        <div>
+          <h2 style="margin-bottom:24px;">Create Invoice</h2>
+          <button class="primary" id="connectBtn" onclick="connectWallet()" style="margin-bottom:20px;">Connect Wallet</button>
+          <div id="status"></div>
+          <form id="form" class="hidden">
+            <label>Payee Address<input name="payee" placeholder="0x..." required></label>
+            <label>Amount (tUSD8)<input name="amount" type="number" step="0.01" placeholder="0.00" required></label>
+            <label>Description<textarea name="description" rows="2" placeholder="What is this for?"></textarea></label>
+            <button class="primary" type="submit">Create Invoice</button>
+          </form>
+        </div>
+        <div>
+          <div class="slip">
+            <h3 style="text-align:center;">INVOICE</h3>
+            <div class="row"><span>Pay to</span><b id="pPayee">—</b></div>
+            <div class="row"><span>Amount</span><b id="pAmount">0.00</b></div>
+            <div class="row"><span>Description</span><b id="pDesc">—</b></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
 
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.0/dist/ethers.umd.min.js"></script>
 <script>
@@ -71,41 +80,46 @@ const CONTRACT = "0xA2103bCcFb615910dd8305A0392c90163ABBb530";
 const ABI = ["function createInvoice(address payee, uint256 amount, string description) returns (uint256)"];
 let signer;
 
-const form = document.getElementById("form");
-form.addEventListener("input", () => {
-  document.getElementById("pPayee").textContent = form.payee.value ? form.payee.value.slice(0,6)+"..."+form.payee.value.slice(-4) : "—";
-  document.getElementById("pAmount").textContent = form.amount.value || "0.00";
-  document.getElementById("pDesc").textContent = form.description.value || "—";
-  document.getElementById("pTotal").textContent = form.amount.value || "0.00";
-});
+function showCreate() {
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("createView").classList.remove("hidden");
+}
+function goHome() {
+  document.getElementById("createView").classList.add("hidden");
+  document.getElementById("home").classList.remove("hidden");
+}
 
-document.getElementById("connect").onclick = async () => {
+async function connectWallet() {
   if (!window.ethereum) return alert("Install MetaMask");
   const provider = new ethers.BrowserProvider(window.ethereum);
   await provider.send("eth_requestAccounts", []);
   signer = await provider.getSigner();
   const addr = await signer.getAddress();
-  document.getElementById("connect").textContent = addr.slice(0,6)+"..."+addr.slice(-4);
-  document.getElementById("status").textContent = "Wallet connected";
-};
+  document.getElementById("status").textContent = "Connected: " + addr.slice(0,6)+"..."+addr.slice(-4);
+  document.getElementById("connectBtn").classList.add("hidden");
+  document.getElementById("form").classList.remove("hidden");
+}
+
+const form = document.getElementById("form");
+form.addEventListener("input", () => {
+  document.getElementById("pPayee").textContent = form.payee.value ? form.payee.value.slice(0,6)+"..."+form.payee.value.slice(-4) : "—";
+  document.getElementById("pAmount").textContent = form.amount.value || "0.00";
+  document.getElementById("pDesc").textContent = form.description.value || "—";
+});
 
 form.onsubmit = async (e) => {
   e.preventDefault();
   if (!signer) return alert("Connect wallet first");
   try {
-    document.getElementById("createBtn").disabled = true;
     const payee = form.payee.value;
     const amount = ethers.parseUnits(form.amount.value || "0", 6);
     const desc = form.description.value;
     const contract = new ethers.Contract(CONTRACT, ABI, signer);
     const tx = await contract.createInvoice(payee, amount, desc);
     await tx.wait();
-    document.getElementById("status").textContent = "Invoice created!";
-    alert("Invoice created successfully");
+    alert("Invoice created!");
   } catch (err) {
     alert("Error: " + (err.reason || err.message));
-  } finally {
-    document.getElementById("createBtn").disabled = false;
   }
 };
 </script>
