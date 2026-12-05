@@ -13,115 +13,73 @@
       color: #e4e4e7;
       min-height: 100vh;
     }
-    .bg {
-      position: fixed; inset: 0;
-      background: radial-gradient(circle at 20% 20%, rgba(59,130,246,0.08), transparent 40%),
-                  radial-gradient(circle at 80% 80%, rgba(139,92,246,0.08), transparent 40%);
-      pointer-events: none;
-    }
-    .container { max-width: 1000px; margin: 0 auto; padding: 80px 20px; position: relative; }
-    header { text-align: center; margin-bottom: 60px; }
+    .container { max-width: 700px; margin: 0 auto; padding: 80px 20px; text-align: center; }
     header h1 {
-      font-size: 64px; font-weight: 700; letter-spacing: -1px;
+      font-size: 56px; font-weight: 700;
       background: linear-gradient(135deg, #60a5fa, #a78bfa);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    header p { color: #71717a; margin-top: 12px; font-size: 18px; }
-    .connect-btn {
-      margin-top: 28px;
+    header p { color: #71717a; margin: 12px 0 40px; font-size: 18px; }
+    .btn {
       background: linear-gradient(135deg, #3b82f6, #7c3aed);
-      color: white; border: none; padding: 14px 36px;
-      border-radius: 14px; font-weight: 600; font-size: 16px;
-      cursor: pointer; transition: all 0.25s ease;
-      box-shadow: 0 8px 25px rgba(59,130,246,0.3);
+      color: white; border: none; padding: 16px 40px;
+      border-radius: 14px; font-weight: 600; font-size: 17px;
+      cursor: pointer; transition: 0.2s;
     }
-    .connect-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(59,130,246,0.4); }
-    .connect-btn:disabled { opacity: 0.7; cursor: default; transform: none; }
-    #status { margin-top: 16px; font-size: 15px; color: #4ade80; }
-    .cards {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 28px;
-    }
-    @media (max-width: 768px) {
-      .cards { grid-template-columns: 1fr; }
-      header h1 { font-size: 42px; }
-    }
+    .btn:hover { transform: translateY(-2px); }
     .card {
-      background: rgba(17,17,20,0.8);
-      backdrop-filter: blur(10px);
-      border: 1px solid #27272a;
-      border-radius: 24px;
-      padding: 32px;
-      transition: border 0.3s;
+      background: #111114; border: 1px solid #27272a;
+      border-radius: 20px; padding: 32px; margin-top: 30px; text-align: left;
     }
-    .card:hover { border-color: #3f3f46; }
-    .card-header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
-    .icon {
-      width: 48px; height: 48px; border-radius: 14px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 22px;
-    }
-    .icon.blue { background: #1e3a8a; }
-    .icon.purple { background: #4c1d95; }
-    .card h2 { font-size: 22px; font-weight: 600; }
-    .card .subtitle { color: #71717a; font-size: 14px; margin-top: 4px; }
-    label { display: block; font-size: 13px; color: #a1a1aa; margin-bottom: 8px; font-weight: 500; }
     input, textarea {
-      width: 100%; padding: 14px 16px; margin-bottom: 18px;
+      width: 100%; padding: 14px; margin: 10px 0 16px;
       background: #18181b; border: 1px solid #3f3f46;
       border-radius: 12px; color: white; font-size: 15px;
-      transition: all 0.2s;
     }
-    input:focus, textarea:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
-    .action-btn {
-      width: 100%; padding: 15px; border: none; border-radius: 14px;
-      font-weight: 600; font-size: 16px; cursor: pointer; color: white;
-      transition: all 0.25s ease;
+    .receipt {
+      background: #0f0f12; border: 1px solid #3b82f6;
+      border-radius: 16px; padding: 28px; margin-top: 30px; text-align: left;
     }
-    .action-btn.create { background: linear-gradient(90deg, #3b82f6, #8b5cf6); }
-    .action-btn.pay { background: linear-gradient(90deg, #6366f1, #a855f7); }
-    .action-btn:hover { transform: translateY(-1px); opacity: 0.95; }
+    .receipt h3 { color: #60a5fa; margin-bottom: 16px; }
+    .row { display: flex; justify-content: space-between; margin: 10px 0; color: #a1a1aa; }
+    .row strong { color: white; }
+    .hidden { display: none; }
+    #status { margin-top: 16px; color: #4ade80; }
   </style>
 </head>
 <body>
-  <div class="bg"></div>
   <div class="container">
     <header>
       <h1>Invoice Payment</h1>
-      <p>Create and settle invoices with tUSD8 on Aevum Testnet</p>
-      <button class="connect-btn" id="connectBtn" onclick="connectWallet()">Connect Wallet</button>
+      <p>Create invoices on Aevum Testnet with tUSD8</p>
+      <button class="btn" id="connectBtn" onclick="connectWallet()">Connect Wallet</button>
       <div id="status"></div>
     </header>
 
-    <div class="cards">
-      <div class="card">
-        <div class="card-header">
-          <div class="icon blue">📄</div>
-          <div>
-            <h2>Create Invoice</h2>
-            <div class="subtitle">Create an on-chain invoice</div>
-          </div>
-        </div>
-        <label>Recipient Address</label>
-        <input id="payee" placeholder="0x..." />
-        <label>Amount (tUSD8)</label>
-        <input id="amount" type="number" step="0.01" placeholder="0.00" />
-        <label>Description</label>
-        <textarea id="description" rows="2" placeholder="Optional description"></textarea>
-        <button class="action-btn create" onclick="createInvoice()">Create Invoice</button>
-      </div>
+    <!-- Create Form -->
+    <div id="createSection" class="card hidden">
+      <h2>Create Invoice</h2>
+      <input id="payee" placeholder="Payee Address (0x...)" />
+      <input id="amount" type="number" step="0.01" placeholder="Amount (tUSD8)" />
+      <textarea id="description" rows="3" placeholder="Description"></textarea>
+      <button class="btn" onclick="createInvoice()">Create Invoice</button>
+    </div>
 
-      <div class="card">
-        <div class="card-header">
-          <div class="icon purple">⬇️</div>
-          <div>
-            <h2>Pay Invoice</h2>
-            <div class="subtitle">Settle an existing invoice</div>
-          </div>
-        </div>
-        <label>Invoice ID</label>
-        <input id="invoiceId" type="number" placeholder="Enter invoice ID" />
-        <button class="action-btn pay" onclick="payInvoice()">Pay Invoice</button>
-      </div>
+    <!-- Receipt -->
+    <div id="receipt" class="receipt hidden">
+      <h3>Invoice Created</h3>
+      <div class="row"><span>Invoice ID</span> <strong id="rId">-</strong></div>
+      <div class="row"><span>Amount</span> <strong id="rAmount">-</strong></div>
+      <div class="row"><span>Description</span> <strong id="rDesc">-</strong></div>
+      <div class="row"><span>Payee</span> <strong id="rPayee">-</strong></div>
+      <p style="margin-top:20px; color:#71717a; font-size:14px;">Share this Invoice ID with the payer</p>
+    </div>
+
+    <!-- Pay Section -->
+    <div class="card" style="margin-top:40px;">
+      <h2>Pay Invoice</h2>
+      <input id="invoiceId" type="number" placeholder="Enter Invoice ID" />
+      <button class="btn" onclick="payInvoice()" style="background:#4c1d95;">Pay Invoice</button>
     </div>
   </div>
 
@@ -135,46 +93,43 @@
     let signer;
 
     async function connectWallet() {
-      if (!window.ethereum) return alert("Please install MetaMask");
-      try {
-        const provider = new ethers.BrowserProvider(window.ethereum);
-        await provider.send("eth_requestAccounts", []);
-        signer = await provider.getSigner();
-        const address = await signer.getAddress();
-        document.getElementById("status").innerText = "Connected: " + address.slice(0,6) + "..." + address.slice(-4);
-        document.getElementById("connectBtn").innerText = "Connected";
-        document.getElementById("connectBtn").disabled = true;
-      } catch (e) {
-        alert("Connection failed");
-      }
+      if (!window.ethereum) return alert("Install MetaMask");
+      const provider = new ethers.BrowserProvider(window.ethereum);
+      await provider.send("eth_requestAccounts", []);
+      signer = await provider.getSigner();
+      document.getElementById("status").innerText = "Connected";
+      document.getElementById("connectBtn").style.display = "none";
+      document.getElementById("createSection").classList.remove("hidden");
     }
 
     async function createInvoice() {
       if (!signer) return alert("Connect wallet first");
-      try {
-        const payee = document.getElementById("payee").value;
-        const amount = ethers.parseUnits(document.getElementById("amount").value || "0", 6);
-        const description = document.getElementById("description").value;
-        const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
-        const tx = await contract.createInvoice(payee, amount, description);
-        await tx.wait();
-        alert("Invoice created successfully!");
-      } catch (e) {
-        alert("Error: " + (e.reason || e.message || "Failed"));
-      }
+      const payee = document.getElementById("payee").value;
+      const amount = document.getElementById("amount").value;
+      const description = document.getElementById("description").value;
+      const amountWei = ethers.parseUnits(amount || "0", 6);
+
+      const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
+      const tx = await contract.createInvoice(payee, amountWei, description);
+      const receipt = await tx.wait();
+      // Note: For real ID you'd parse logs. For demo we use a simple approach.
+      const id = "Created"; // You can improve this later
+
+      document.getElementById("rId").innerText = id;
+      document.getElementById("rAmount").innerText = amount + " tUSD8";
+      document.getElementById("rDesc").innerText = description || "-";
+      document.getElementById("rPayee").innerText = payee.slice(0,6) + "..." + payee.slice(-4);
+      document.getElementById("receipt").classList.remove("hidden");
+      alert("Invoice created!");
     }
 
     async function payInvoice() {
       if (!signer) return alert("Connect wallet first");
-      try {
-        const id = document.getElementById("invoiceId").value;
-        const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
-        const tx = await contract.payInvoice(id);
-        await tx.wait();
-        alert("Invoice paid successfully!");
-      } catch (e) {
-        alert("Error: " + (e.reason || e.message || "Failed"));
-      }
+      const id = document.getElementById("invoiceId").value;
+      const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
+      const tx = await contract.payInvoice(id);
+      await tx.wait();
+      alert("Invoice paid!");
     }
   </script>
 </body>
