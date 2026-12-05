@@ -3,470 +3,111 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SLIP · tUSD8 invoices on Aevum</title>
+<title>Invoice Payment · tUSD8 on Aevum</title>
 <style>
 :root { --bg:#eef7f3; --ink:#0b2e26; --paper:#ffffff; --lime:#5ee6b0; --green:#0f8a65; }
 * { box-sizing:border-box; margin:0; padding:0; }
-[hidden] { display:none !important; }
 body { background:radial-gradient(900px 500px at 85% 0,#c8f5e1,#0000), var(--bg); color:var(--ink); font:16px/1.5 system-ui,sans-serif; min-height:100vh; }
-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding:20px 5vw; border-bottom:1px solid #0b2e2622; }
-.logo { display:flex; align-items:center; gap:8px; font:900 28px/1 system-ui; letter-spacing:-1px; color:var(--ink); text-decoration:none; }
-.coin { display:inline-grid; place-items:center; width:32px; height:32px; border-radius:50%; background:var(--green); color:#fff; box-shadow:inset 0 0 0 3px var(--green),inset 0 0 0 5px var(--lime); font:900 15px system-ui; font-style:normal; }
-.coin.big { display:grid; width:52px; height:52px; margin:0 auto 12px; font-size:24px; }
-nav { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
-nav a { color:var(--ink); font-weight:600; text-decoration:none; }
-nav a.on { border-bottom:3px solid var(--ink); }
-main { padding:40px 5vw 80px; max-width:1100px; margin:auto; }
-h1 { font-size:clamp(38px,5.4vw,60px); line-height:1.05; letter-spacing:-2px; margin-bottom:28px; }
+header { display:flex; justify-content:space-between; align-items:center; padding:20px 5vw; border-bottom:1px solid #0b2e2622; }
+.logo { font:900 28px/1 system-ui; letter-spacing:-1px; }
+main { padding:40px 5vw 80px; max-width:1000px; margin:auto; }
+h1 { font-size:clamp(36px,5vw,56px); line-height:1.05; letter-spacing:-2px; margin-bottom:28px; }
 h1 em { font-style:normal; color:var(--green); }
-h2 { font-size:36px; margin-bottom:20px; }
-.split { display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:start; }
-.center { display:flex; flex-direction:column; align-items:center; gap:24px; }
-label { display:block; font-weight:700; font-size:13px; text-transform:uppercase; margin-bottom:14px; }
-input,textarea,select { display:block; width:100%; margin-top:5px; padding:13px 14px; font:16px ui-monospace,Menlo,monospace; background:var(--paper); color:var(--ink); border:1px solid #0b2e2640; border-radius:10px; }
-summary { cursor:pointer; font-weight:700; margin-bottom:14px; }
-button { font:700 15px system-ui; cursor:pointer; border:1px solid #0b2e2655; border-radius:99px; padding:10px 18px; color:var(--ink); }
-button:disabled { opacity:.55; cursor:wait; }
-:focus-visible { outline:3px solid var(--green); outline-offset:2px; }
-.chip,.ghost { background:transparent; }
-.pill,.balance { display:inline-block; background:var(--paper); border:1px solid #0b2e2633; border-radius:99px; padding:6px 14px; font-weight:700; font-size:13px; }
-.pill { color:var(--green); margin-bottom:18px; }
-.quick { display:flex; gap:8px; margin:-6px 0 16px; }
-.quick button { flex:1; background:var(--paper); }
-.primary { width:100%; padding:17px; font-size:18px; border:0; background:var(--ink); color:var(--lime); box-shadow:0 8px 20px #0b2e2633; }
-.primary:active { transform:translateY(2px); box-shadow:none; }
-
-.printer { position:sticky; top:24px; display:flex; flex-direction:column; align-items:center; }
-.slot { width:100%; max-width:400px; height:24px; background:var(--ink); border-radius:12px; position:relative; z-index:2; }
-.feed { margin-top:-12px; width:100%; display:flex; justify-content:center; overflow:hidden; padding-bottom:14px; }
-.slip { position:relative; width:min(360px,100%); background:var(--paper); padding:34px 26px 30px; font-family:ui-monospace,Menlo,monospace; font-size:13px; filter:drop-shadow(0 10px 8px #0003);
-  --z:linear-gradient(-45deg,#0000 6px,#000 0) 0 100%/12px 51% repeat-x, linear-gradient(#000 0 0) top/100% calc(100% - 6px) no-repeat; -webkit-mask:var(--z); mask:var(--z); }
-.slip h3 { text-align:center; font-size:20px; text-transform:uppercase; overflow-wrap:anywhere; }
+.split { display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:start; }
+@media (max-width:800px) { .split { grid-template-columns:1fr; } }
+label { display:block; font-weight:700; font-size:13px; text-transform:uppercase; margin-bottom:12px; }
+input,textarea { display:block; width:100%; margin-top:5px; padding:13px 14px; font:16px system-ui; background:var(--paper); border:1px solid #0b2e2640; border-radius:10px; }
+.primary { width:100%; padding:17px; font-size:18px; border:0; background:var(--ink); color:var(--lime); border-radius:99px; font-weight:700; cursor:pointer; }
+.primary:disabled { opacity:.5; }
+.printer { position:sticky; top:24px; }
+.slot { width:100%; max-width:380px; height:24px; background:var(--ink); border-radius:12px; }
+.slip { width:min(360px,100%); background:var(--paper); padding:30px 24px; font-family:ui-monospace,Menlo,monospace; font-size:13px; margin-top:-10px; box-shadow:0 10px 20px #0002; }
+.slip h3 { text-align:center; font-size:20px; }
 .slip .sub { text-align:center; opacity:.6; }
-.slip hr { border:0; border-top:2px dashed var(--ink); margin:16px 0; }
-.row { display:flex; justify-content:space-between; gap:16px; margin:5px 0; }
-.row b { text-align:right; overflow-wrap:anywhere; }
-.memo { white-space:pre-wrap; overflow-wrap:anywhere; }
-.total { font-size:30px; font-weight:900; text-align:center; overflow-wrap:anywhere; }
-.bars { height:38px; margin-top:18px; background:repeating-linear-gradient(90deg,var(--ink) 0 2px,#0000 2px 5px,var(--ink) 5px 9px,#0000 9px 11px); }
-.stamp { position:absolute; top:42%; left:50%; transform:translate(-50%,-50%) rotate(-14deg); border:6px double; border-radius:12px; padding:4px 20px; font:900 44px system-ui; color:#d3222a; mix-blend-mode:multiply; opacity:.85; animation:stamp .45s cubic-bezier(.2,1.6,.4,1); }
-.stamp.paid { color:#0a8f4c; }
-@keyframes stamp { from { transform:translate(-50%,-50%) scale(3) rotate(8deg); opacity:0; } }
-.printing { animation:print 1.4s steps(18); }
-@keyframes print { from { transform:translateY(-100%); } }
-
-.actions { display:flex; flex-direction:column; align-items:center; gap:12px; width:min(360px,100%); }
-.slider { position:relative; width:100%; height:66px; background:var(--ink); border-radius:99px; margin:0; }
-.slider span { position:absolute; inset:0; display:grid; place-items:center; color:var(--paper); pointer-events:none; padding-left:40px; }
-.slider input { position:absolute; inset:5px; width:calc(100% - 10px); height:56px; margin:0; padding:0; border:0; background:transparent; -webkit-appearance:none; appearance:none; }
-.slider input::-webkit-slider-thumb { -webkit-appearance:none; width:56px; height:56px; border-radius:50%; background:var(--lime); cursor:grab; }
-.slider input::-moz-range-thumb { width:56px; height:56px; border:0; border-radius:50%; background:var(--lime); cursor:grab; }
-.share { display:flex; flex-direction:column; align-items:center; gap:10px; }
-#qr svg { width:150px; height:150px; background:var(--paper); border:2px solid var(--ink); border-radius:12px; }
-
-.stats { display:grid; grid-template-columns:1fr 1fr; gap:12px; width:min(560px,100%); }
-.stats div { background:var(--ink); color:#fff; border-radius:16px; padding:18px; overflow-wrap:anywhere; }
-.stats span { display:block; font-size:13px; opacity:.7; }
-.stats b { font-size:22px; color:var(--lime); }
-#list { width:min(560px,100%); }
-.item { display:flex; justify-content:space-between; gap:12px; padding:16px 18px; margin-bottom:10px; background:var(--paper); border:1px solid #0b2e2626; border-radius:12px; color:var(--ink); text-decoration:none; font-family:ui-monospace,Menlo,monospace; }
-#toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); width:max-content; max-width:92vw; background:var(--ink); color:var(--paper); padding:12px 20px; border-radius:12px; z-index:9; }
-#toast:empty { display:none; }
-
-@media (max-width:800px) { .split { grid-template-columns:1fr; } .printer { position:static; } }
-@media (prefers-reduced-motion:reduce) { .printing,.stamp { animation:none; } }
+.slip hr { border:0; border-top:2px dashed var(--ink); margin:14px 0; }
+.row { display:flex; justify-content:space-between; margin:6px 0; }
+.total { font-size:28px; font-weight:900; text-align:center; }
+#status { margin-top:12px; font-size:14px; color:var(--green); }
 </style>
 </head>
 <body>
 <header>
-  <a class="logo" href="#/"><i class="coin">8</i>SLIP</a>
-  <nav>
-    <a href="#/" id="tabNew">New invoice</a>
-    <a href="#/mine" id="tabMine">My slips</a>
-    <span id="balance" class="balance" hidden></span>
-    <button id="connect" class="chip">Connect wallet</button>
-  </nav>
+  <div class="logo">Invoice</div>
+  <button id="connect" class="primary" style="width:auto; padding:10px 20px;">Connect Wallet</button>
 </header>
 
 <main>
-  <section id="viewNew" class="split">
+  <section class="split">
     <div>
-      <p class="pill">● Stablecoin invoicing · Aevum Testnet</p>
       <h1>Bill in stable.<br><em>Get paid in tUSD8.</em></h1>
-      <form id="form" autocomplete="off">
-        <label>Shop or your name<input name="merchant" maxlength="48" required placeholder="Demo Tech Studio"></label>
-        <label>Amount (tUSD8)<input name="amount" inputmode="decimal" required placeholder="25.00"></label>
-        <div class="quick">
-          <button type="button" data-amt="5">5</button><button type="button" data-amt="25">25</button>
-          <button type="button" data-amt="100">100</button><button type="button" data-amt="500">500</button>
-        </div>
-        <label>What is it for?<textarea name="memo" maxlength="200" rows="2" placeholder="Smart contract development, milestone 1"></textarea></label>
-        <label>Money goes to<input name="payee" required placeholder="0x… (your wallet fills this)"></label>
-        <details>
-          <summary>More options</summary>
-          <label>Only this wallet may pay<input name="onlyPayer" placeholder="Leave empty for anyone"></label>
-          <label>Expires
-            <select name="days">
-              <option value="0">Never</option><option value="1">In 1 day</option>
-              <option value="7" selected>In 7 days</option><option value="30">In 30 days</option>
-            </select>
-          </label>
-        </details>
-        <button class="primary" id="printBtn">Print invoice</button>
+      <form id="form">
+        <label>Payee Address<input name="payee" placeholder="0x..." required></label>
+        <label>Amount (tUSD8)<input name="amount" type="number" step="0.01" placeholder="0.00" required></label>
+        <label>Description<textarea name="description" rows="2" placeholder="What is this for?"></textarea></label>
+        <button class="primary" id="createBtn" type="submit">Create Invoice</button>
+        <div id="status"></div>
       </form>
     </div>
     <div class="printer">
       <div class="slot"></div>
-      <div class="feed"><article class="slip" id="preview"></article></div>
+      <article class="slip" id="preview">
+        <h3>INVOICE</h3>
+        <p class="sub">DRAFT</p>
+        <hr>
+        <div class="row"><span>Pay to</span><b id="pPayee">—</b></div>
+        <div class="row"><span>Amount</span><b id="pAmount">0.00</b></div>
+        <div class="row"><span>Description</span><b id="pDesc">—</b></div>
+        <hr>
+        <p class="total" id="pTotal">0.00</p>
+        <p class="sub">tUSD8 · Aevum Testnet</p>
+      </article>
     </div>
-  </section>
-
-  <section id="viewPay" class="center" hidden>
-    <article class="slip" id="paySlip"></article>
-    <div class="actions">
-      <label class="slider" id="slider" hidden>
-        <span id="sliderText">Slide to pay →</span>
-        <input type="range" id="range" min="0" max="100" value="0" aria-label="Slide fully to pay">
-      </label>
-      <button id="cancelBtn" class="ghost" hidden>Cancel this invoice</button>
-    </div>
-    <div class="share">
-      <div id="qr"></div>
-      <button id="copy" class="ghost">Copy pay link</button>
-    </div>
-  </section>
-
-  <section id="viewMine" class="center" hidden>
-    <h2>My slips</h2>
-    <div class="stats">
-      <div><span>Received</span><b id="sumPaid">—</b></div>
-      <div><span>Awaiting</span><b id="sumOpen">—</b></div>
-    </div>
-    <div id="list"></div>
   </section>
 </main>
 
-<p id="toast" role="status" aria-live="polite"></p>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.0/dist/ethers.umd.min.js"></script>
 <script>
-const C = {
-  CONTRACT: "", // <-- paste your deployed SlipInvoices address here
-  TOKEN: "0x456569838f1d43009A91ebA4263147Afd7233483", // tUSD8, 6 decimals
-  CHAIN_ID: 44005,
-  CHAIN_NAME: "Aevum Testnet",
-  RPC: "https://rpc-test.qday.info",
-  EXPLORER: "https://explorer-test.qday.info",
-  GAS_SYMBOL: "tQDAY",
-};
-const $ = (id) => document.getElementById(id);
-const form = $("form");
+const CONTRACT = "0xA2103bCcFb615910dd8305A0392c90163ABBb530";
+const ABI = ["function createInvoice(address payee, uint256 amount, string description) returns (uint256)"];
+let signer;
 
-const ABI = [
-  "function create(address,address,uint256,uint64,string,string) returns (uint256)",
-  "function pay(uint256)",
-  "function cancel(uint256)",
-  "function get(uint256) view returns (tuple(address creator,address payee,address onlyPayer,address paidBy,uint256 amount,uint64 expiresAt,uint64 paidAt,bool cancelled,string merchant,string memo))",
-  "function idsOf(address) view returns (uint256[])",
-  "function token() view returns (address)",
-  "event Created(uint256 indexed id,address indexed creator,address indexed payee,uint256 amount)",
-];
-const ERC20 = [
-  "function balanceOf(address) view returns (uint256)",
-  "function allowance(address,address) view returns (uint256)",
-  "function approve(address,uint256) returns (bool)",
-];
+const form = document.getElementById("form");
+form.addEventListener("input", () => {
+  document.getElementById("pPayee").textContent = form.payee.value ? form.payee.value.slice(0,6)+"..."+form.payee.value.slice(-4) : "—";
+  document.getElementById("pAmount").textContent = form.amount.value || "0.00";
+  document.getElementById("pDesc").textContent = form.description.value || "—";
+  document.getElementById("pTotal").textContent = form.amount.value || "0.00";
+});
 
-let account = null;
-let signer = null;
-let current = null;
-let busy = false;
-
-const short = (a) => a.slice(0, 6) + "…" + a.slice(-4);
-const money = (v) => Number(ethers.formatUnits(v, 6)).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 });
-const date = (s) => new Date(Number(s) * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-const same = (a, b) => a && b && a.toLowerCase() === b.toLowerCase();
-
-let toastTimer;
-function toast(msg, sticky) {
-  clearTimeout(toastTimer);
-  $("toast").textContent = msg;
-  if (!sticky) toastTimer = setTimeout(() => ($("toast").textContent = ""), 5000);
-}
-const fail = (e) => toast(e?.code === "ACTION_REJECTED" ? "You rejected the request." : e?.reason || e?.shortMessage || e?.message || "Something went wrong");
-
-function reader() {
-  if (!ethers.isAddress(C.CONTRACT)) throw new Error("Add your contract address in index.html first.");
-  const rpc = new ethers.JsonRpcProvider(C.RPC, C.CHAIN_ID, { staticNetwork: true });
-  return new ethers.Contract(C.CONTRACT, ABI, rpc);
-}
-
-// ---------- wallet ----------
-async function connect() {
-  if (!window.ethereum) throw new Error("No wallet found. Install MetaMask, or open this page in your wallet's browser.");
-  await ethereum.request({ method: "eth_requestAccounts" });
-  const chainId = "0x" + C.CHAIN_ID.toString(16);
-  try {
-    await ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId }] });
-  } catch (e) {
-    if (e.code === 4001) throw e;
-    await ethereum.request({
-      method: "wallet_addEthereumChain",
-      params: [{ chainId, chainName: C.CHAIN_NAME, rpcUrls: [C.RPC], blockExplorerUrls: [C.EXPLORER],
-        nativeCurrency: { name: C.GAS_SYMBOL, symbol: C.GAS_SYMBOL, decimals: 18 } }],
-    });
-  }
-  const provider = new ethers.BrowserProvider(ethereum);
-  if (Number((await provider.getNetwork()).chainId) !== C.CHAIN_ID) throw new Error("Switch your wallet to " + C.CHAIN_NAME);
+document.getElementById("connect").onclick = async () => {
+  if (!window.ethereum) return alert("Install MetaMask");
+  const provider = new ethers.BrowserProvider(window.ethereum);
+  await provider.send("eth_requestAccounts", []);
   signer = await provider.getSigner();
-  account = await signer.getAddress();
-  $("connect").textContent = short(account);
-  showBalance();
-  if (!form.payee.value) form.payee.value = account;
-  drawPreview();
-}
+  const addr = await signer.getAddress();
+  document.getElementById("connect").textContent = addr.slice(0,6)+"..."+addr.slice(-4);
+  document.getElementById("status").textContent = "Wallet connected";
+};
 
-async function showBalance() {
+form.onsubmit = async (e) => {
+  e.preventDefault();
+  if (!signer) return alert("Connect wallet first");
   try {
-    const token = new ethers.Contract(C.TOKEN, ERC20, signer);
-    $("balance").textContent = money(await token.balanceOf(account)) + " tUSD8";
-    $("balance").hidden = false;
-  } catch {
-    $("balance").hidden = true;
-  }
-}
-
-// ---------- the paper slip ----------
-function el(tag, cls, text) {
-  const n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (text !== undefined) n.textContent = text;
-  return n;
-}
-function row(label, value) {
-  const r = el("div", "row");
-  r.append(el("span", "", label), el("b", "", value));
-  return r;
-}
-function drawSlip(target, d) {
-  target.replaceChildren(
-    el("i", "coin big", "8"),
-    el("h3", "", d.merchant || "Your shop"),
-    el("p", "sub", d.number ? "INVOICE #" + d.number : "DRAFT INVOICE"),
-    el("hr"),
-    el("p", "memo", d.memo || "What the payment is for"),
-    el("hr"),
-    row("Pay to", d.payee ? short(d.payee) : "—"),
-    row("Payer", d.onlyPayer ? short(d.onlyPayer) : "Anyone"),
-    row("Expires", d.expires),
-    el("hr"),
-    el("p", "total", d.amount || "0.00"),
-    el("p", "sub", "tUSD8 · " + C.CHAIN_NAME),
-    el("div", "bars"),
-  );
-  if (d.stamp) target.append(el("div", "stamp " + d.stamp.toLowerCase(), d.stamp));
-}
-
-function drawPreview() {
-  const days = Number(form.days.value);
-  drawSlip($("preview"), {
-    merchant: form.merchant.value,
-    memo: form.memo.value,
-    payee: form.payee.value,
-    onlyPayer: form.onlyPayer.value,
-    amount: form.amount.value,
-    expires: days ? date(Date.now() / 1000 + days * 86400) : "Never",
-  });
-}
-
-// ---------- create ----------
-async function createInvoice(event) {
-  event.preventDefault();
-  if (busy) return;
-  busy = true;
-  $("printBtn").disabled = true;
-  try {
-    reader();
-    const merchant = form.merchant.value.trim();
-    const memo = form.memo.value.trim();
-    const text = form.amount.value.trim();
-    if (!/^\d+(\.\d{1,6})?$/.test(text) || Number(text) <= 0) throw new Error("Enter an amount like 25 or 25.50");
-    const bytes = (s) => new TextEncoder().encode(s).length;
-    if (!merchant || bytes(merchant) > 48 || bytes(memo) > 200) throw new Error("Name or description is empty or too long.");
-    await connect();
-    const payee = form.payee.value.trim();
-    const onlyPayer = form.onlyPayer.value.trim();
-    if (!ethers.isAddress(payee)) throw new Error("'Money goes to' is not a valid address.");
-    if (onlyPayer && !ethers.isAddress(onlyPayer)) throw new Error("Payer wallet is not a valid address.");
-    const days = Number(form.days.value);
-    const expires = days ? Math.floor(Date.now() / 1000) + days * 86400 : 0;
-
-    const contract = new ethers.Contract(C.CONTRACT, ABI, signer);
-    toast("Confirm in your wallet…", true);
-    const tx = await contract.create(payee, onlyPayer || ethers.ZeroAddress, ethers.parseUnits(text, 6), expires, merchant, memo);
-    toast("Printing on-chain…", true);
-    const receipt = await tx.wait();
-    const created = receipt.logs.map((l) => contract.interface.parseLog(l)).find((l) => l?.name === "Created");
-    toast("Invoice printed. Share the link.");
-    location.hash = "#/pay/" + created.args.id;
-  } catch (e) {
-    fail(e);
+    document.getElementById("createBtn").disabled = true;
+    const payee = form.payee.value;
+    const amount = ethers.parseUnits(form.amount.value || "0", 6);
+    const desc = form.description.value;
+    const contract = new ethers.Contract(CONTRACT, ABI, signer);
+    const tx = await contract.createInvoice(payee, amount, desc);
+    await tx.wait();
+    document.getElementById("status").textContent = "Invoice created!";
+    alert("Invoice created successfully");
+  } catch (err) {
+    alert("Error: " + (err.reason || err.message));
   } finally {
-    busy = false;
-    $("printBtn").disabled = false;
+    document.getElementById("createBtn").disabled = false;
   }
-}
-
-// ---------- pay ----------
-async function showInvoice(id) {
-  current = null;
-  $("paySlip").replaceChildren(el("p", "sub", "Fetching slip…"));
-  $("slider").hidden = $("cancelBtn").hidden = true;
-  $("qr").replaceChildren();
-  try {
-    const c = reader();
-    const [inv, token] = await Promise.all([c.get(id), c.token()]);
-    if (!same(token, C.TOKEN)) throw new Error("This contract does not use tUSD8. Do not pay.");
-    if (location.hash !== "#/pay/" + id) return;
-
-    const expired = inv.expiresAt > 0n && Number(inv.expiresAt) < Date.now() / 1000;
-    const stamp = inv.paidAt > 0n ? "PAID" : inv.cancelled ? "VOID" : expired ? "EXPIRED" : "";
-    current = { id, inv, stamp };
-
-    drawSlip($("paySlip"), {
-      number: id, merchant: inv.merchant, memo: inv.memo, payee: inv.payee,
-      onlyPayer: inv.onlyPayer === ethers.ZeroAddress ? "" : inv.onlyPayer,
-      amount: money(inv.amount),
-      expires: inv.expiresAt ? date(inv.expiresAt) : "Never",
-      stamp,
-    });
-    $("paySlip").classList.add("printing");
-    $("paySlip").append(el("p", "memo", "To: " + inv.payee));
-    if (inv.paidAt > 0n) $("paySlip").append(el("p", "memo", "Paid by " + short(inv.paidBy) + " on " + date(inv.paidAt)));
-
-    $("slider").hidden = !!stamp;
-    $("cancelBtn").hidden = !!stamp || !same(account, inv.creator);
-    resetSlider();
-
-    const qr = qrcode(0, "M");
-    qr.addData(location.href);
-    qr.make();
-    $("qr").innerHTML = qr.createSvgTag({ scalable: true });
-  } catch (e) {
-    $("paySlip").replaceChildren(el("p", "sub", "Could not load invoice #" + id));
-    fail(e);
-  }
-}
-
-function resetSlider() {
-  $("range").value = 0;
-  $("range").disabled = false;
-  $("sliderText").textContent = "Slide to pay →";
-}
-
-async function payInvoice() {
-  if (busy || !current) return;
-  busy = true;
-  $("range").disabled = true;
-  $("sliderText").textContent = "Working…";
-  const { id, inv } = current;
-  try {
-    await connect();
-    if (inv.onlyPayer !== ethers.ZeroAddress && !same(account, inv.onlyPayer))
-      throw new Error("This invoice is for " + short(inv.onlyPayer) + ". Switch wallets.");
-
-    const token = new ethers.Contract(C.TOKEN, ERC20, signer);
-    if ((await token.balanceOf(account)) < inv.amount) throw new Error("Not enough tUSD8. Get some from the faucet.");
-    if ((await token.allowance(account, C.CONTRACT)) < inv.amount) {
-      toast("Step 1 of 2: approve exactly " + money(inv.amount) + " tUSD8", true);
-      await (await token.approve(C.CONTRACT, inv.amount)).wait();
-    }
-    toast("Final step: confirm payment", true);
-    const contract = new ethers.Contract(C.CONTRACT, ABI, signer);
-    await (await contract.pay(id)).wait();
-    toast("Paid. Stamp applied ✔");
-    showBalance();
-    await showInvoice(id);
-  } catch (e) {
-    fail(e);
-    resetSlider();
-  } finally {
-    busy = false;
-  }
-}
-
-async function cancelInvoice() {
-  if (busy || !current || !confirm("Void this invoice? This cannot be undone.")) return;
-  busy = true;
-  const { id } = current;
-  try {
-    await connect();
-    await (await new ethers.Contract(C.CONTRACT, ABI, signer).cancel(id)).wait();
-    await showInvoice(id);
-  } catch (e) {
-    fail(e);
-  } finally {
-    busy = false;
-  }
-}
-
-// ---------- history ----------
-async function showMine() {
-  const list = $("list");
-  list.replaceChildren(el("p", "", "Loading…"));
-  $("sumPaid").textContent = $("sumOpen").textContent = "—";
-  try {
-    if (!account) await connect();
-    const c = reader();
-    const ids = [...(await c.idsOf(account))].reverse().slice(0, 25);
-    if (!ids.length) return list.replaceChildren(el("p", "", "No slips yet. Print your first one."));
-    let paid = 0n, open = 0n;
-    const items = await Promise.all(ids.map(async (id) => {
-      const inv = await c.get(id);
-      const expired = inv.expiresAt > 0n && Number(inv.expiresAt) < Date.now() / 1000;
-      const status = inv.paidAt > 0n ? "✔ Paid" : inv.cancelled ? "Void" : expired ? "Expired" : "● Open";
-      if (inv.paidAt > 0n) paid += inv.amount;
-      else if (!inv.cancelled && !expired) open += inv.amount;
-      const a = el("a", "item");
-      a.href = "#/pay/" + id;
-      a.append(el("span", "", "#" + id + " · " + money(inv.amount) + " tUSD8"), el("b", "", status));
-      return a;
-    }));
-    list.replaceChildren(...items);
-    $("sumPaid").textContent = money(paid) + " tUSD8";
-    $("sumOpen").textContent = money(open) + " tUSD8";
-  } catch (e) {
-    list.replaceChildren(el("p", "", "Could not load your slips."));
-    fail(e);
-  }
-}
-
-// ---------- routing ----------
-function route() {
-  const pay = location.hash.match(/^#\/pay\/(\d+)$/);
-  const mine = location.hash === "#/mine";
-  $("viewPay").hidden = !pay;
-  $("viewMine").hidden = !mine;
-  $("viewNew").hidden = !!pay || mine;
-  $("tabNew").classList.toggle("on", !pay && !mine);
-  $("tabMine").classList.toggle("on", mine);
-  if (pay) showInvoice(pay[1]);
-  else if (mine) showMine();
-}
-
-form.addEventListener("input", drawPreview);
-document.querySelectorAll("[data-amt]").forEach((b) => (b.onclick = () => { form.amount.value = b.dataset.amt; drawPreview(); }));
-form.addEventListener("submit", createInvoice);
-$("connect").onclick = () => connect().then(() => { if (location.hash) route(); }).catch(fail);
-$("range").addEventListener("change", (e) => (e.target.value >= 95 ? payInvoice() : resetSlider()));
-$("cancelBtn").onclick = cancelInvoice;
-$("copy").onclick = () => navigator.clipboard.writeText(location.href).then(() => toast("Link copied"), fail);
-window.ethereum?.on?.("accountsChanged", () => location.reload());
-window.ethereum?.on?.("chainChanged", () => location.reload());
-
-drawPreview();
-route();
+};
 </script>
 </body>
 </html>
